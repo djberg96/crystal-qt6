@@ -661,13 +661,14 @@ describe Qt6 do
     line_edit.placeholder_text = "Enter a layer name"
     label.show
     application.process_events
-    Qt6::ToolTip.show_text(label, Qt6::PointF.new(8.0, 10.0), "Explicit shared tooltip")
-    application.process_events
 
     Qt6::ToolTip.font.point_size.should eq(12)
     Qt6::ToolTip.font.bold?.should be_true
     Qt6::ToolTip.palette.color(Qt6::ColorRole::ToolTipBase).should eq(Qt6::Color.new(28, 34, 42, 255))
     Qt6::ToolTip.palette.color(Qt6::ColorRole::ToolTipText).should eq(Qt6::Color.new(232, 238, 244, 255))
+    # Read each tooltip back before processing events: native focus/mouse events
+    # or the display timer can dismiss it, especially on macOS CI.
+    Qt6::ToolTip.show_text(label, Qt6::PointF.new(8.0, 10.0), "Explicit shared tooltip")
     Qt6::ToolTip.text.should eq("Explicit shared tooltip")
     Qt6::ToolTip.visible?.should be_a(Bool)
     Qt6::ToolTip.show_text(
@@ -677,10 +678,8 @@ describe Qt6 do
       Qt6::Rect.new(0, 0, label.width, label.height),
       250
     )
-    application.process_events
     Qt6::ToolTip.text.should eq("Global shared tooltip")
     Qt6::ToolTip.show_text(label, Qt6::Point.new(8, 10), "Point-based local tooltip")
-    application.process_events
     Qt6::ToolTip.text.should eq("Point-based local tooltip")
     Qt6::ToolTip.hide_text
     application.process_events
